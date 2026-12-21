@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+*.log
+.env
+.env.*
+*.wav
+*.mp3
+*.resing
+.DS_Store
