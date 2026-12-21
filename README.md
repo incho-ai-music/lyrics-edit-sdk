@@ -19,30 +19,27 @@ const editedWav = editor.exportWav()
 - **试听换词效果**　打开 [ReSing Studio 测试站](https://resing-studio-alpha.yinchaoyongxian.com/)，在《极光海》上依次点「听原唱」和「听改后」，对比「极光海」和「星辰海」。
 - **看代码如何工作**　运行下面的[离线示例](javascript/examples/offline.mjs)。它用纯音和模拟响应演示识别、分析、预览、生成和音频拼接，无需 API Key。示例输出更新后的歌词，纯音只用于验证拼接位置。
 
-需要 Node.js 22.13 或更高版本和 npm。
+使用 Node.js 22.13 或更高版本，在项目目录中安装 [GitHub Release v0.6.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.6.0) 并运行示例。
 
 ```sh
-git clone https://github.com/incho-ai-music/lyrics-edit-sdk.git
-cd lyrics-edit-sdk/javascript
-npm ci
-npm run build
-npm run example
+npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.6.0/resing-sdk-0.6.0.tgz
+node node_modules/@resing/sdk/examples/offline.mjs
 ```
 
 ## 接入自己的歌曲
 
-当前提供 JavaScript / TypeScript 包 `@resing/sdk`，支持 Node.js 和现代浏览器。首版通过 GitHub 分发，尚未发布到 npm。可在 `javascript/` 运行 `npm pack`，将生成的 `resing-sdk-0.6.0.tgz` 复制到自己的项目后运行 `npm install ./resing-sdk-0.6.0.tgz`。
+JavaScript / TypeScript 包 `@resing/sdk` 支持 Node.js 和现代浏览器。当前版本通过 GitHub 分发，尚未发布到 npm。
 
 [命令行示例](javascript/examples/replace-line.mjs)会请求真实服务。歌词编辑接口在测试中，请在服务端设置已开通该能力的 `PLATFORM_BASE_URL`（包含 `/api/v1`）及配套的 `PLATFORM_API_KEY`。浏览器应用通过自己的服务端转发请求。请使用有权处理的音频。
 
-准备 48 kHz 双声道 PCM16 WAV 和每行一句的 UTF-8 原词。在 `javascript/` 下运行以下命令，换掉第二句并导出整曲。输出路径必须尚不存在。
+准备 48 kHz 双声道 PCM16 WAV 和每行一句的 UTF-8 原词。在项目目录中运行以下命令，换掉第二句并导出整曲。输出路径必须尚不存在。
 
 ```sh
-node examples/replace-line.mjs song.wav lyrics.txt 1 '我把星光寄给你' edited.wav
+node node_modules/@resing/sdk/examples/replace-line.mjs song.wav lyrics.txt 1 '我把星光寄给你' edited.wav
 ```
 
 遇到扩大重唱范围的建议，示例会先停下来供你确认。有关原词识别、多句修改、浏览器接入、错误处理和工程导出，见 [SDK 接入指南](javascript/README.md)。
 
 ## 开发与许可
 
-在 `javascript/` 中运行 `npm test`，编译并执行[离线测试](javascript/tests/lyrics-edit.test.mjs)。仓库代码采用 [MIT 许可](LICENSE)，依赖许可见[第三方声明](javascript/THIRD_PARTY_NOTICES.md)。
+从源码构建时，先克隆仓库，在 `javascript/` 中运行 `npm ci` 和 `npm test`，编译并执行[离线测试](javascript/tests/lyrics-edit.test.mjs)。仓库代码采用 [MIT 许可](LICENSE)，依赖许可见[第三方声明](javascript/THIRD_PARTY_NOTICES.md)。
