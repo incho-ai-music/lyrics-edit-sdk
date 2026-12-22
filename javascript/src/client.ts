@@ -5,6 +5,7 @@ import {
   analyzedSchema,
   checkEdit,
   checked,
+  notesSchema,
   previewSchema,
   regionSchema,
   resultSchema,
@@ -281,6 +282,7 @@ export class PlatformClient {
   }
   async preview({ analysis, edit }: PreviewInput, opts: RequestOptions = {}): Promise<Preview> {
     checkEdit(analysis, edit)
+    checked(notesSchema, analysis.notes, '分析音符')
     return this.request('preview', { analysis, edit }, undefined, opts, (data) =>
       checked(previewSchema, parseJson(data), '预览方案'),
     )
@@ -288,6 +290,8 @@ export class PlatformClient {
   async edit(audio: Blob | string, input: GenerateInput, opts: RequestOptions = {}): Promise<Bundle> {
     const { analysis, edit, use_recommendation, confirmed_preview, audio_start_sample } = input
     checkEdit(analysis, edit)
+    checked(notesSchema, analysis.notes, '分析音符')
+    if (confirmed_preview) checked(notesSchema, confirmed_preview.notes, '预览音符')
     return this.request(
       'edit',
       { analysis, edit, use_recommendation, confirmed_preview, audio_start_sample },

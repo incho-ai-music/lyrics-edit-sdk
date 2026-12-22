@@ -29,7 +29,7 @@ function analysis(text, notes) {
     language: 'zh',
     duration_sec: 4,
     lines: [{ text, words }],
-    notes: notes.map((pitch, i) => ({ pitch, velocity: 80, ...interval(i) })),
+    notes: notes.map((pitch, i) => ({ pitch, ...interval(i) })),
     vocal_intervals: [{ start_sec: 0, end_sec: 4 }],
   }
 }

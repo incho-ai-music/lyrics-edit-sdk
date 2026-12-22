@@ -1,6 +1,6 @@
 # 音潮开放平台 JavaScript SDK · 歌词编辑
 
-`@resing/sdk` 0.6.0 支持 JavaScript 和 TypeScript。你可以用一行新歌词替换原唱中的一句，试听满意后导出整曲。平台负责识别、分析、预览和重唱，SDK 在本地剪切音频、把重唱片段拼回原曲并管理版本。
+`@resing/sdk` 0.7.0 支持 JavaScript 和 TypeScript。你可以用一行新歌词替换原唱中的一句，试听满意后导出整曲。平台负责识别、分析、预览和重唱，SDK 在本地剪切音频、把重唱片段拼回原曲并管理版本。
 
 [在线体验 ReSing Studio](https://resing-studio-alpha.yinchaoyongxian.com/) · [开放平台文档](https://platform.yinchaoyongxian.com/docs) · [离线示例](examples/offline.mjs) · [真实请求示例](examples/replace-line.mjs)
 
@@ -14,17 +14,20 @@ npm run build
 node examples/offline.mjs
 ```
 
-示例在内存中合成 4 秒纯音，模拟平台对「风吹海面」的识别、分析、预览和重唱。输出中会看到「海」改成「湖」以及更新后的 LRC 歌词。这里的 2 秒音频包含上下文，实际只替换其中 1 秒。示例运行时无需联网、密钥或歌曲文件。想保存合成音，可用 `node examples/offline.mjs edited.wav`，输出路径须尚不存在。
+示例在内存中合成 4 秒纯音，模拟平台对「风吹海面」的识别、分析、预览和重唱。示例把「海」改成「湖」，将这个字的 MIDI 音高从 67 调到 69，并输出更新后的 LRC 歌词。这里的 2 秒音频包含上下文，实际只替换其中 1 秒。示例运行时无需联网、密钥或歌曲文件。想保存合成音，可用 `node examples/offline.mjs edited.wav`，输出路径须尚不存在。
 
 ## 在项目里安装
 
-当前版本通过 GitHub 提供，尚未发布到 npm。可以在源码目录运行 `npm pack` 生成 `resing-sdk-0.6.0.tgz`。打包会自动编译。将安装包复制到自己的项目目录，再运行以下命令。
+安装包通过 GitHub Releases 分发，尚未发布到 npm。请在自己的项目目录运行以下命令。
 
 ```sh
-npm install ./resing-sdk-0.6.0.tgz
+npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.0/resing-sdk-0.7.0.tgz
+node node_modules/@resing/sdk/examples/offline.mjs
 ```
 
 使用 ESM 导入，Node.js 脚本可保存为 `.mjs`。浏览器项目需要支持 ESM 的打包工具及 HTTPS 或本机开发环境。类型声明随包提供。
+
+**从 0.6 升级**时，先用旧版导出当前版本的 WAV 和歌词。0.7.0 严格校验音符字段，含 `velocity` 或 `source` 的工程和备份不能直接打开。升级后重新调用 `Editor.load` 分析已导出的音频和歌词。重新分析不会恢复撤销历史和未采用的候选。
 
 ## 在 Node.js 服务中修改一句
 
@@ -102,7 +105,7 @@ console.table(rows)
 
 ### 先确认范围，再试听和采用
 
-`preview` 只预览文字与重唱范围。真正的音频由 `generate` 生成。`word_range: [2, 4]` 表示选中第 3 和第 4 个字词。上传可能需要更多上下文，短歌甚至需要整曲。最终只会替换 `candidate.region` 指定的音频帧。
+`preview` 返回文字、音符、字音关系及重唱范围。真正的音频由 `generate` 生成。`word_range: [2, 4]` 表示选中第 3 和第 4 个字词。上传可能需要更多上下文，短歌甚至需要整曲。最终只会替换 `candidate.region` 指定的音频帧。
 
 下面的 TypeScript 函数通过应用提供的 `confirm` 回调展示实际原词、最终歌词和上传秒数。如果平台在生成前要求补传其他区间，SDK 会再次调用这个回调。
 
@@ -130,6 +133,29 @@ async function audition(
 使用 `upload.words`、`upload.wordRange`、`upload.durationSec` 和 `upload.wholeSong` 显示上传计划。只有用户确认后才设置 `allowExpanded: true`。直接调用 `generateLine` 或 `replaceLine` 时，如果当前方案扩大了范围，或只剩推荐方案，SDK 会抛出 `ConfirmationRequiredError`。可从异常中取得 `prepared`、`plan` 和 `option`，供用户核对。
 
 用 `editor.exportWav()` 和 `candidate.song.wav.blob` 在同一位置对比试听。用户确认采用后调用 `editor.accept(candidate)`。如果原曲版本已变更，请基于新版本重新预览。
+
+### 修改音符
+
+根据 2026-12-22 版接口，`analysis.notes`、每个预览方案的 `notes` 和 `edit.note_changes.add` 都使用相同的三个字段。MIDI 音高 `pitch` 为 0 到 127 的整数，`start_sec` 和 `end_sec` 是从整曲开头算起的秒数。以下是一个完整音符。
+
+```json
+{ "pitch": 67, "start_sec": 2, "end_sec": 3 }
+```
+
+保留 `analysis` 原样，用 `edit.note_changes` 表达本次改动。假设第 3 个音符对应第一句「风吹海面」中的「海」，下面的请求预览把「海」改为「湖」，同时把音高从 67 改为 69。
+
+```js
+const prepared = await editor.preview({
+  line_index: 0,
+  word_range: [2, 3],
+  new_text: '湖',
+  note_changes: { update: [{ note_index: 2, pitch: 69 }] },
+})
+```
+
+- `update` 只填 `note_index` 和要改的字段。`update` 和 `delete` 都按修改前的音符列表编号，删除不会改变本次请求中的其他下标。
+- `add` 每项都要提供完整音符。手工提交 `edit.support` 时，按编辑前的顺序提供该句全部字词。若原有 N 个音符，则第一个新增音符的下标为 N。预览返回的 `support` 引用该方案自己的 `notes`。
+- 只改旋律时，`new_text` 填选区原词。确认方案后，调用 `editor.generate(prepared)` 重唱。单句旋律调整使用 `preview` 和 `generate`，批量编辑只支持改词。
 
 ### 导出与保存
 

@@ -17,14 +17,18 @@ const editedWav = editor.exportWav()
 ## 先试一下
 
 - **试听换词效果**　打开 [ReSing Studio 测试站](https://resing-studio-alpha.yinchaoyongxian.com/)，在《极光海》上依次点「听原唱」和「听改后」，对比「极光海」和「星辰海」。
-- **看代码如何工作**　运行下面的[离线示例](javascript/examples/offline.mjs)。它用纯音和模拟响应演示识别、分析、预览、生成和音频拼接，无需 API Key。示例输出更新后的歌词，纯音只用于验证拼接位置。
+- **看代码如何工作**　运行下面的[离线示例](javascript/examples/offline.mjs)。它用纯音和模拟响应演示识别、分析、预览、生成和音频拼接，无需 API Key。示例会显示修改后的歌词和音高，你可以用纯音核对拼接位置。
 
-使用 Node.js 22.13 或更高版本，在项目目录中安装 [GitHub Release v0.6.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.6.0) 并运行示例。
+使用 Node.js 22.13 或更高版本，在项目目录中安装 [GitHub Release v0.7.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.7.0) 并运行示例。
 
 ```sh
-npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.6.0/resing-sdk-0.6.0.tgz
+npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.0/resing-sdk-0.7.0.tgz
 node node_modules/@resing/sdk/examples/offline.mjs
 ```
+
+## 升级到 v0.7.0
+
+本版适配 2026-12-22 的歌词编辑接口。每个音符只含 `pitch`、`start_sec`、`end_sec`。请移除请求中的 `velocity` 和 `source`，包括值为 `null` 的字段。含旧音符字段的工程和备份无法直接打开。升级前请用旧版导出当前整曲和歌词，升级后重新分析。详见[修改音符](javascript/README.md#修改音符)。
 
 ## 接入自己的歌曲
 

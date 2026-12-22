@@ -65,6 +65,89 @@ test('识别、分析、预览、重唱使用同一份原词和已确认方案�
   )
 })
 
+test('分析、预览和生成结果只包含三字段音符，确认方案和局部更新原样发送', async () => {
+  const requests = []
+  const editor = await load((url, init) => {
+    if (url.endsWith('/preview')) requests.push(JSON.parse(init.body))
+    if (url.endsWith('/edit')) requests.push(JSON.parse(init.body.get('request')))
+    return offlineFetch(url)
+  })
+  const { analysis } = editor.current
+  const edit = {
+    ...lineEdit(analysis.lines[0], 0, target),
+    note_changes: { update: [{ note_index: 2, pitch: 69 }] },
+  }
+  const prepared = await editor.preview(edit)
+  const candidate = await editor.generate(prepared)
+  for (const request of requests) {
+    assert.deepEqual(request.analysis, analysis)
+    assert.deepEqual(request.edit, edit)
+  }
+  assert.deepEqual(requests[1].confirmed_preview, prepared.preview.current)
+  for (const { notes } of [analysis, prepared.preview.current, candidate.song.analysis]) {
+    assert.equal(notes.length, 4)
+    for (const note of notes)
+      assert.deepEqual(Object.keys(note).sort(), ['end_sec', 'pitch', 'start_sec'])
+  }
+  assert.equal(analysis.notes[2].pitch, 67)
+  assert.equal(candidate.song.analysis.notes[2].pitch, 69)
+})
+
+test('新增音符包含完整的音高和起止时间，原有音符可只修改结束时间', async () => {
+  const { analysis, support } = (await load()).current
+  const links = structuredClone(support)
+  links[0].words[2].note_indices.push(analysis.notes.length)
+  const edit = {
+    line_index: 0,
+    word_range: [2, 3],
+    new_text: '海',
+    note_changes: {
+      update: [{ note_index: 2, end_sec: 2.5 }],
+      add: [{ pitch: 69, start_sec: 2.5, end_sec: 3 }],
+    },
+    support: links,
+  }
+  const client = new PlatformClient({
+    baseUrl,
+    fetch: async (url, init) => {
+      assert.deepEqual(JSON.parse(init.body).edit, edit)
+      return offlineFetch(url)
+    },
+  })
+  await client.preview({ analysis, edit })
+  const missingPitch = { add: [{ start_sec: 2.5, end_sec: 3 }] }
+  await assert.rejects(
+    client.preview({ analysis, edit: { ...edit, note_changes: missingPitch } }),
+    { code: 'invalid_input' },
+  )
+})
+
+test('旧字段在发请求前就会被拒绝，收到旧版分析时也会报告错误', async () => {
+  const { analysis } = (await load()).current
+  const edit = lineEdit(analysis.lines[0], 0, target)
+  const { current } = await (await offlineFetch(baseUrl + '/lyrics-edits/preview')).json()
+  const client = new PlatformClient({ baseUrl, fetch: async () => assert.fail('不应发起请求') })
+  const invalid = { code: 'invalid_input', stage: 'validation' }
+  for (const extra of [{ velocity: 64 }, { source: 'manual' }, { source: null }]) {
+    const notes = [{ ...analysis.notes[0], ...extra }, ...analysis.notes.slice(1)]
+    const legacy = { ...analysis, notes }
+    await assert.rejects(client.preview({ analysis: legacy, edit }), invalid)
+    const confirmed_preview = { ...current, notes }
+    await assert.rejects(client.edit(song, { analysis, edit, confirmed_preview }), invalid)
+    for (const note_changes of [
+      { add: [notes[0]] },
+      { update: [{ note_index: 0, pitch: 65, ...extra }] },
+    ]) {
+      await assert.rejects(client.preview({ analysis, edit: { ...edit, note_changes } }), invalid)
+    }
+    const oldServer = new PlatformClient({
+      baseUrl,
+      fetch: async () => Response.json({ analysis: legacy, support: [], warnings: [] }),
+    })
+    await assert.rejects(oldServer.analyze(song, '风吹海面'), { code: 'invalid_response' })
+  }
+})
+
 test('采用前保留原版，采用后只改变第 2 到 3 秒，撤销和重做可恢复相应的音频及歌词', async () => {
   const editor = await load()
   const candidate = await editor.generateLine(0, target)

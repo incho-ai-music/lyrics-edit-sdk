@@ -15,10 +15,17 @@ const editor = await Editor.load(client, song, draft.lyrics)
 const edit = lineEdit(editor.current.analysis.lines[0], 0, '风吹湖面')
 if (!edit) throw new Error('唱词没有变化')
 
-const prepared = await editor.preview(edit)
+// 本例中「海」对应第 3 个音符。保留原始分析，只提交要改的音高。
+const note = editor.current.analysis.notes[2]
+const prepared = await editor.preview({
+  ...edit,
+  note_changes: { update: [{ note_index: 2, pitch: 69 }] },
+})
 const plan = planUpload(editor.current, prepared)
+const revised = prepared.preview[plan.plan].notes[2]
 console.log('离线演示 · 4 秒合成音，模拟换词重唱')
 console.log(`选词「${plan.words}」→「${edit.new_text}」，包含上下文的音频共 ${plan.durationSec} 秒`)
+console.log(`第 3 个音符从 ${revised.start_sec} 到 ${revised.end_sec} 秒，MIDI 音高 ${note.pitch} → ${revised.pitch}`)
 
 // 实际应用可以在 beforeUpload 中询问用户，在 accept 前播放 candidate.song.wav.blob。
 const candidate = await editor.generate(prepared, {

@@ -35,7 +35,8 @@ const word = interval.extend({
   confidence: z.number().min(0).max(1).nullish(),
   edit_span_sec: z.tuple([seconds, seconds]).nullish(),
 })
-const note = interval.extend({ pitch: midi, velocity: midi, source: z.string().nullish() })
+const note = z.strictObject({ ...interval.shape, pitch: midi })
+export const notesSchema = z.array(note)
 const manualLink = z.object({
   line_index: index,
   note_index: index,
@@ -46,7 +47,7 @@ const analysis = z.object({
   language: z.enum(['en', 'zh']),
   duration_sec: seconds.min(2).max(480),
   lines: z.array(line).min(1).max(100),
-  notes: z.array(note).max(20000),
+  notes: notesSchema.max(20000),
   vocal_intervals: z.array(interval),
   manual_links: z.array(manualLink).nullish(),
 })
@@ -68,19 +69,9 @@ export const editSchema = z.strictObject({
     .refine((t) => t.trim().length > 0 && !/[\r\n\u2028\u2029]/.test(t), '请输入一行非空歌词'),
   note_changes: z
     .strictObject({
-      update: z
-        .array(
-          z.strictObject({
-            note_index: index,
-            pitch: midi.optional(),
-            start_sec: seconds.optional(),
-            end_sec: seconds.optional(),
-            velocity: midi.optional(),
-          }),
-        )
-        .optional(),
+      update: z.array(note.partial().extend({ note_index: index })).optional(),
       delete: z.array(index).optional(),
-      add: z.array(note).optional(),
+      add: notesSchema.optional(),
     })
     .optional(),
   support: support.optional(),
@@ -92,7 +83,7 @@ export const regionSchema = z
 const option = selected.extend({
   final_text: z.string(),
   preview_words: z.array(word),
-  notes: z.array(note),
+  notes: notesSchema,
   support,
   audio_region: regionSchema,
   warnings: z.array(warning),

@@ -1,6 +1,6 @@
 {
   "name": "@resing/sdk",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Incho JavaScript SDK for lyric transcription, editing, and local audio composition",
   "license": "MIT",
