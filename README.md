@@ -2,7 +2,7 @@
 
 中文 · [English](README.en.md)
 
-**[在线体验 ReSing Studio ↗](https://resing-studio-alpha.yinchaoyongxian.com/)**　[API 指南](javascript/README.md#直接调用接口)　[JavaScript / TypeScript 接入](javascript/README.md)
+**[在线体验 ReSing Studio ↗](https://resing-studio.yinchaoyongxian.com/)**　[API 指南](javascript/README.md#直接调用接口)　[JavaScript / TypeScript 接入](javascript/README.md)
 
 用音潮开放平台的歌词编辑 SDK，可以把歌里的一句「我把晚霞寄给你」改成「我把星光寄给你」。只需传入改好的整句，SDK 会找出变化的字词、预览重唱范围，并把生成的片段拼回原曲。
 
@@ -16,7 +16,7 @@ const editedWav = editor.exportWav()
 
 ## 先试一下
 
-- **试听换词效果**　打开 [ReSing Studio 测试站](https://resing-studio-alpha.yinchaoyongxian.com/)，在《极光海》上依次点「听原唱」和「听改后」，对比「极光海」和「星辰海」。
+- **试听换词效果**　打开 [ReSing Studio](https://resing-studio.yinchaoyongxian.com/)，在《极光海》上依次点「听原唱」和「听改后」，对比「极光海」和「星辰海」。
 - **看代码如何工作**　运行下面的[离线示例](javascript/examples/offline.mjs)。它用纯音和模拟响应演示识别、分析、预览、生成和音频拼接，无需 API Key。示例会显示修改后的歌词和音高，你可以用纯音核对拼接位置。
 
 使用 Node.js 22.13 或更高版本，在项目目录中安装 [GitHub Release v0.7.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.7.0) 并运行示例。

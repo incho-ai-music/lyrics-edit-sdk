@@ -2,7 +2,7 @@
 
 [中文](README.md) · English
 
-**[Try ReSing Studio ↗](https://resing-studio-alpha.yinchaoyongxian.com/)**　[API guide (Chinese)](javascript/README.md#直接调用接口)　[JavaScript / TypeScript reference (Chinese)](javascript/README.md)
+**[Try ReSing Studio ↗](https://resing-studio.yinchaoyongxian.com/)**　[API guide (Chinese)](javascript/README.md#直接调用接口)　[JavaScript / TypeScript reference (Chinese)](javascript/README.md)
 
 Change a word or a line in a recorded song with the Incho lyrics editing API. Provide the new line and the SDK finds the changed words, previews the affected range and stitches the new vocal excerpt into your song. Your application keeps the audio, version history and undo stack.
 
@@ -16,7 +16,7 @@ Line numbers start at zero. To listen before applying a change, use `generateLin
 
 ## Try it
 
-For a vocal comparison, open [ReSing Studio (alpha)](https://resing-studio-alpha.yinchaoyongxian.com/). On the first song, choose “听原唱” to hear the original, then “听改后” to hear the edit.
+For a vocal comparison, open [ReSing Studio](https://resing-studio.yinchaoyongxian.com/). On the first song, choose “听原唱” to hear the original, then “听改后” to hear the edit.
 
 For a walkthrough in code, run the [offline example](javascript/examples/offline.mjs) from [GitHub Release v0.7.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.7.0) with Node.js 22.13+ and npm. It uses synthetic tones and mock responses to demonstrate transcription, alignment, preview, generation and audio replacement. It prints the new lyrics and the pitch change from 67 to 69. No API key is required. The tones illustrate the timing of the edit.
 

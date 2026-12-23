@@ -2,7 +2,7 @@
 
 `@resing/sdk` 0.7.0 支持 JavaScript 和 TypeScript。你可以用一行新歌词替换原唱中的一句，试听满意后导出整曲。平台负责识别、分析、预览和重唱，SDK 在本地剪切音频、把重唱片段拼回原曲并管理版本。
 
-[在线体验 ReSing Studio](https://resing-studio-alpha.yinchaoyongxian.com/) · [开放平台文档](https://platform.yinchaoyongxian.com/docs) · [离线示例](examples/offline.mjs) · [真实请求示例](examples/replace-line.mjs)
+[在线体验 ReSing Studio](https://resing-studio.yinchaoyongxian.com/) · [开放平台文档](https://platform.yinchaoyongxian.com/docs) · [离线示例](examples/offline.mjs) · [真实请求示例](examples/replace-line.mjs)
 
 ## 先跑通离线示例
 
