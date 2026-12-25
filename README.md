@@ -34,7 +34,7 @@ node node_modules/@resing/sdk/examples/offline.mjs
 
 JavaScript / TypeScript 包 `@resing/sdk` 支持 Node.js 和现代浏览器。当前版本通过 GitHub 分发，尚未发布到 npm。
 
-[命令行示例](javascript/examples/replace-line.mjs)会请求真实服务。歌词编辑接口在测试中，请在服务端设置已开通该能力的 `PLATFORM_BASE_URL`（包含 `/api/v1`）及配套的 `PLATFORM_API_KEY`。浏览器应用通过自己的服务端转发请求。请使用有权处理的音频。
+[命令行示例](javascript/examples/replace-line.mjs)会请求真实服务。歌词编辑接口在测试中，请在服务端设置已开通该能力的 `PLATFORM_BASE_URL`（包含 `/api/v1`）及配套的 `PLATFORM_API_KEY`。浏览器应用通过自己的服务端转发请求。
 
 准备 48 kHz 双声道 PCM16 WAV 和每行一句的 UTF-8 原词。在项目目录中运行以下命令，换掉第二句并导出整曲。输出路径必须尚不存在。
 

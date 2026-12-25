@@ -33,7 +33,7 @@ This release supports the 2026-12-22 lyrics editing API. Each note contains only
 
 The JavaScript and TypeScript package, `@resing/sdk`, supports Node.js and modern browsers. Install the package from GitHub Releases. It is not published on npm.
 
-The [command-line example](javascript/examples/replace-line.mjs) makes live requests. Lyrics editing is in testing. Configure `PLATFORM_BASE_URL` (including `/api/v1`) and a matching `PLATFORM_API_KEY` on a server with access to the API. Keep the key on your server and proxy browser requests through it. Use only audio you have permission to process.
+The [command-line example](javascript/examples/replace-line.mjs) makes live requests. Lyrics editing is in testing. Configure `PLATFORM_BASE_URL` (including `/api/v1`) and a matching `PLATFORM_API_KEY` on a server with access to the API. Keep the key on your server and proxy browser requests through it.
 
 Prepare a 48 kHz stereo PCM16 WAV and a UTF-8 text file with one line per sung line, including repetitions. From your project directory, replace the second line and save the full track to a new file.
 

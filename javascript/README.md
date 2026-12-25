@@ -31,7 +31,7 @@ node node_modules/@resing/sdk/examples/offline.mjs
 
 ## 在 Node.js 服务中修改一句
 
-1. 准备有权处理的整曲 `song.wav`，时长 2–480 秒，格式为 **48 kHz、双声道、PCM16 WAV**。单次请求含表单和参数最多 200 MiB。其他音频可用 `ffmpeg -i input.mp3 -ar 48000 -ac 2 -c:a pcm_s16le song.wav` 转换。
+1. 准备整曲 `song.wav`，时长 2–480 秒，格式为 **48 kHz、双声道、PCM16 WAV**。单次请求含表单和参数最多 200 MiB。其他音频可用 `ffmpeg -i input.mp3 -ar 48000 -ac 2 -c:a pcm_s16le song.wav` 转换。
 2. 将对应原词保存为 UTF-8 编码的 `lyrics.txt`，每行一句，重复的副歌也要按演唱顺序写全。最多 100 句、20,000 个字符。下例要求原词至少两句。
 3. 在受信任的服务端配置 `PLATFORM_BASE_URL` 和 `PLATFORM_API_KEY`。地址应包含 `/api/v1`，例如 `https://open.yinchaoyongxian.com/api/v1`。歌词编辑处于测试阶段，请使用已开通该能力的环境和配套密钥。
 
@@ -74,7 +74,7 @@ const client = new PlatformClient({ baseUrl: '/api/platform' })
 
 ## 没有原词时先识别
 
-使用已有原词时可跳过这一步。识别会将音频交给火山引擎的歌唱识别服务，请先告知用户并获得同意。以下代码复用前文的 `client` 和整曲 `wav`。
+已有原词时可跳过这一步。以下代码复用前文的 `client` 和整曲 `wav`。
 
 ```js
 import { recognitionWav, reviewLyrics } from '@resing/sdk'
