@@ -18,22 +18,24 @@ Line numbers start at zero. To listen before applying a change, use `generateLin
 
 For a vocal comparison, open [ReSing Studio](https://resing-studio.yinchaoyongxian.com/). On the first song, choose “听原唱” to hear the original, then “听改后” to hear the edit.
 
-For a walkthrough in code, run the [offline example](javascript/examples/offline.mjs) from [GitHub Release v0.7.0](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.7.0) with Node.js 22.13+ and npm. It uses synthetic tones and mock responses to demonstrate transcription, alignment, preview, generation and audio replacement. It prints the new lyrics and the pitch change from 67 to 69. No API key is required. The tones illustrate the timing of the edit.
+For a walkthrough in code, run the [offline example](javascript/examples/offline.mjs) from [GitHub Release v0.7.1](https://github.com/incho-ai-music/lyrics-edit-sdk/releases/tag/v0.7.1) with Node.js 22.13+ and npm. It uses synthetic tones and mock responses to demonstrate transcription, alignment, preview, generation and audio replacement. It prints the new lyrics and the pitch change from 67 to 69. No API key is required. The tones illustrate the timing of the edit.
 
 ```sh
-npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.0/resing-sdk-0.7.0.tgz
+npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.1/resing-sdk-0.7.1.tgz
 node node_modules/@resing/sdk/examples/offline.mjs
 ```
 
-## Upgrading to v0.7.0
+## Upgrading from v0.6 to v0.7
 
-This release supports the 2026-12-22 lyrics editing API. Each note contains only `pitch`, `start_sec` and `end_sec`. Remove `velocity` and `source` from requests, even when their values are `null`. For partial updates, send `note_index` and the fields you want to change. Projects and backups with the old note fields cannot be opened directly. Export the current WAV and lyrics with the older SDK before upgrading, then analyze them again.
+Version 0.7 uses the three-field note format. Each note contains only `pitch`, `start_sec` and `end_sec`. Remove `velocity` and `source` from requests, even when their values are `null`. For partial updates, send `note_index` and the fields you want to change. Projects and backups with the old note fields cannot be opened directly. Export the current WAV and lyrics with the older SDK before upgrading, then analyze them again.
 
 ## Edit your own song
 
 The JavaScript and TypeScript package, `@resing/sdk`, supports Node.js and modern browsers. Install the package from GitHub Releases. It is not published on npm.
 
-The [command-line example](javascript/examples/replace-line.mjs) makes live requests. Lyrics editing is in testing. Configure `PLATFORM_BASE_URL` (including `/api/v1`) and a matching `PLATFORM_API_KEY` on a server with access to the API. Keep the key on your server and proxy browser requests through it.
+The [command-line example](javascript/examples/replace-line.mjs) makes live requests. [Lyrics editing](https://platform.yinchaoyongxian.com/docs/guides/lyric-edit) is currently free. See [pricing](https://platform.yinchaoyongxian.com/docs/quickstart/billing) for details.
+
+On your server, set `PLATFORM_BASE_URL` to `https://open.yinchaoyongxian.com/api/v1` and store your [API key](https://platform.yinchaoyongxian.com/console/api-keys) in `PLATFORM_API_KEY`. Route browser requests through your server to keep the key private.
 
 Prepare a 48 kHz stereo PCM16 WAV and a UTF-8 text file with one line per sung line, including repetitions. From your project directory, replace the second line and save the full track to a new file.
 

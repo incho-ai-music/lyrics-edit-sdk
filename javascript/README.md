@@ -1,8 +1,8 @@
 # 音潮开放平台 JavaScript SDK · 歌词编辑
 
-`@resing/sdk` 0.7.0 支持 JavaScript 和 TypeScript。你可以用一行新歌词替换原唱中的一句，试听满意后导出整曲。平台负责识别、分析、预览和重唱，SDK 在本地剪切音频、把重唱片段拼回原曲并管理版本。
+`@resing/sdk` 0.7.1 支持 JavaScript 和 TypeScript。你可以用一行新歌词替换原唱中的一句，试听满意后导出整曲。平台负责识别、分析、预览和重唱，SDK 在本地剪切音频、把重唱片段拼回原曲并管理版本。
 
-[在线体验 ReSing Studio](https://resing-studio.yinchaoyongxian.com/) · [开放平台文档](https://platform.yinchaoyongxian.com/docs) · [离线示例](examples/offline.mjs) · [真实请求示例](examples/replace-line.mjs)
+[在线体验 ReSing Studio](https://resing-studio.yinchaoyongxian.com/) · [开放平台文档](https://platform.yinchaoyongxian.com/docs/guides/lyric-edit) · [离线示例](examples/offline.mjs) · [真实请求示例](examples/replace-line.mjs)
 
 ## 先跑通离线示例
 
@@ -21,21 +21,21 @@ node examples/offline.mjs
 安装包通过 GitHub Releases 分发，尚未发布到 npm。请在自己的项目目录运行以下命令。
 
 ```sh
-npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.0/resing-sdk-0.7.0.tgz
+npm install https://github.com/incho-ai-music/lyrics-edit-sdk/releases/download/v0.7.1/resing-sdk-0.7.1.tgz
 node node_modules/@resing/sdk/examples/offline.mjs
 ```
 
 使用 ESM 导入，Node.js 脚本可保存为 `.mjs`。浏览器项目需要支持 ESM 的打包工具及 HTTPS 或本机开发环境。类型声明随包提供。
 
-**从 0.6 升级**时，先用旧版导出当前版本的 WAV 和歌词。0.7.0 严格校验音符字段，含 `velocity` 或 `source` 的工程和备份不能直接打开。升级后重新调用 `Editor.load` 分析已导出的音频和歌词。重新分析不会恢复撤销历史和未采用的候选。
+**从 0.6 升级**时，先用旧版导出当前版本的 WAV 和歌词。0.7 系列严格校验音符字段，含 `velocity` 或 `source` 的工程和备份不能直接打开。升级后重新调用 `Editor.load` 分析已导出的音频和歌词。重新分析不会恢复撤销历史和未采用的候选。
 
 ## 在 Node.js 服务中修改一句
 
-1. 准备整曲 `song.wav`，时长 2–480 秒，格式为 **48 kHz、双声道、PCM16 WAV**。单次请求含表单和参数最多 200 MiB。其他音频可用 `ffmpeg -i input.mp3 -ar 48000 -ac 2 -c:a pcm_s16le song.wav` 转换。
+1. 准备整曲 `song.wav`，时长 2 秒至 8 分钟，格式为 **48 kHz、双声道、PCM16 WAV**。单次请求含表单和参数最多 200 MiB。其他音频可用 `ffmpeg -i input.mp3 -ar 48000 -ac 2 -c:a pcm_s16le song.wav` 转换。
 2. 将对应原词保存为 UTF-8 编码的 `lyrics.txt`，每行一句，重复的副歌也要按演唱顺序写全。最多 100 句、20,000 个字符。下例要求原词至少两句。
-3. 在受信任的服务端配置 `PLATFORM_BASE_URL` 和 `PLATFORM_API_KEY`。地址应包含 `/api/v1`，例如 `https://open.yinchaoyongxian.com/api/v1`。歌词编辑处于测试阶段，请使用已开通该能力的环境和配套密钥。
+3. 在服务端将 `PLATFORM_BASE_URL` 设为 `https://open.yinchaoyongxian.com/api/v1`，将[开放平台 API Key](https://platform.yinchaoyongxian.com/console/api-keys) 保存到 `PLATFORM_API_KEY`。
 
-下面的脚本将上传整曲及原词进行分析，再预览、生成并采用新唱词。真实请求可能消耗额度。行号从 0 开始，`1` 对应第二句。
+下面的脚本将上传整曲及原词进行分析，再预览、生成并采用新唱词。局部编辑目前免费，详见[计费说明](https://platform.yinchaoyongxian.com/docs/quickstart/billing)。行号从 0 开始，`1` 对应第二句。
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises'
@@ -165,7 +165,7 @@ const prepared = await editor.preview({
 
 ## 直接调用接口
 
-`PlatformClient` 会在 `baseUrl` 后追加以下 POST 路径。识别、分析和重唱支持本地音频 Blob 或平台能下载的 HTTP(S) 音频地址。`Editor` 需要本地 WAV 来剪切和拼接。
+`PlatformClient` 会在 `baseUrl` 后追加以下 POST 路径。识别、分析和重唱支持本地音频 Blob 或平台能下载的 HTTP(S) 音频地址。通过链接调用 `transcribe` 时，JSON 请求体不超过 16 KiB。`Editor` 需要本地 WAV 来剪切和拼接。
 
 | 调用 | 路径 | 默认超时 |
 | --- | --- | --- |
